@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mt-5">
+    {% for recipient in recipient_list %}
+    <div class="col-md-6">
+        <div class="card">
+            <h2>{{ recipient.full_name }}</h2>
+            <p>{{ recipient.email }}</p>
+            <p>{{ recipient.comment|slice:100 }}</p>
+            <p><a class="btn btn-secondary" href="{% url 'mail:recipient_details' recipient.pk %}" role="button">View
+                details &raquo;</a></p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

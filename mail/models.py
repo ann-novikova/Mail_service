@@ -1,3 +1,89 @@
 from django.db import models
+from django.core.validators import EmailValidator
 
-# Create your models here.
+class Recipient(models.Model):
+    """Класс для получателя рассылки"""
+
+    email = models.EmailField(unique=True, verbose_name="Почта", validators=[EmailValidator()])
+    full_name = models.CharField(max_length=250, verbose_name='Ф. И. О.')
+    comment = models.TextField(verbose_name="Комментарий", blank=True, null=True)
+
+    def __str__(self):
+        """Метод для строкового отображения"""
+        return self.full_name
+
+    class Meta:
+        verbose_name = "получатель"
+        verbose_name_plural = "получатели"
+        ordering = ["full_name"]
+
+
+class Message(models.Model):
+    """Класс для управления сообщениями"""
+
+    subject = models.CharField(max_length=150, verbose_name="Почта")
+    body = models.TextField(verbose_name="Тело письма")
+
+    def __str__(self):
+        """Метод для строкового отображения"""
+        return self.subject
+
+    class Meta:
+        verbose_name = "cообщение"
+        verbose_name_plural = "cообщения"
+        ordering = ["subject"]
+
+
+class Mailing(models.Model):
+    """Класс для управления рассылками"""
+    CREATED = 'Создана'
+    STARTED = 'Запущена'
+    COMPLETED = 'Завершена'
+
+    STATUS_CHOICES = [
+        (CREATED, 'Создана'),
+        (STARTED, 'Запущена'),
+        (COMPLETED, 'Завершена'),
+    ]
+
+    mail_start = models.DateTimeField()
+    mail_end = models.DateTimeField()
+    status = models.CharField(
+        max_length=9,
+        choices=STATUS_CHOICES,
+        default=CREATED,
+        verbose_name='Статус'
+    )
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='рассылка')
+    recipients = models.ForeignKey(Recipient, on_delete=models.CASCADE, related_name='получатели')
+
+    def __str__(self):
+        """Метод для строкового отображения"""
+        return self.status
+
+    class Meta:
+        verbose_name = "рассылка"
+        verbose_name_plural = "рассылки"
+        ordering = ["status"]
+
+class MailAttempt(models.Model):
+    """Класс для отслеживания попыток рассылки"""
+    SUCCESS = 'Успешно'
+    FAIL = 'Не успешно'
+
+    STATUS_ATTEMPT_CHOICES = [
+        (SUCCESS, 'Успешно'),
+        (FAIL, 'Не успешно'),
+    ]
+
+
+    attempt_datetime = models.DateTimeField()
+    attempt_status = models.CharField(
+        max_length=10,
+        choices=STATUS_ATTEMPT_CHOICES,
+        default=FAIL,
+        verbose_name='Статус'
+    )
+
+
+

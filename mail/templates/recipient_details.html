@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row col-4 mt-5">
+    <h2>{{ recipient.full_name }}</h2>
+    <p>Почта: {{ recipient.email }}</p>
+    <p>Комментарий: {{ recipient.comment|slice:100 }}</p>
+    <a href="{% url 'mail:recipient_update' recipient.pk %}" class="btn btn-warning">Изменить</a>
+    <a href="{% url 'mail:recipient_delete' recipient.pk %}" class="btn btn-danger">Удалить</a>
+    <a href="{% url 'mail:recipient_list' %}" class="btn btn-primary">Вернуться к списку</a>
+</div>
+{% endblock %}
