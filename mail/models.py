@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import EmailValidator
+from users.models import User
 
 class Recipient(models.Model):
     """Класс для получателя рассылки"""
@@ -25,6 +26,9 @@ class Message(models.Model):
     body = models.TextField(verbose_name="Тело письма")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания", null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
+    owner = models.ForeignKey(
+        User, verbose_name="Владелец письма", on_delete=models.CASCADE
+    )
 
     def __str__(self):
         """Метод для строкового отображения"""
@@ -34,6 +38,12 @@ class Message(models.Model):
         verbose_name = "cообщение"
         verbose_name_plural = "cообщения"
         ordering = ["subject"]
+        permissions = [
+            ("can_all_view_message", "Просмотр всех сообщений"),
+            ("can_delete_message", "Удаление сообщения"),
+            ("can_update_message", "Обновление сообщения"),
+            ("can_create_message", "Добавление сообщения"),
+        ]
 
 
 class Mailing(models.Model):
@@ -58,6 +68,9 @@ class Mailing(models.Model):
     )
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='рассылка')
     recipients = models.ForeignKey(Recipient, on_delete=models.CASCADE, related_name='получатели')
+    owner = models.ForeignKey(
+        User, verbose_name="Владелец рассылки", on_delete=models.CASCADE
+    )
 
     def __str__(self):
         """Метод для строкового отображения"""
@@ -67,6 +80,12 @@ class Mailing(models.Model):
         verbose_name = "рассылка"
         verbose_name_plural = "рассылки"
         ordering = ["status"]
+        permissions = [
+            ("can_all_view_mailing", "Просмотр всех рассылок"),
+            ("can_delete_mailing", "Удаление рассылки"),
+            ("can_update_mailing", "Обновление рассылки"),
+            ("can_create_mailing", "Добавление рассылки"),
+        ]
 
 class MailAttempt(models.Model):
     """Класс для отслеживания попыток рассылки"""
