@@ -13,4 +13,8 @@
         </button>
     </div>
 </form>
+<div class="text-center mt-3">
+    {# Ссылка для восстановления пароля #}
+    <a href="{% url 'users:password_reset' %}" class="text-decoration-none">Забыли пароль?</a>
+</div>
 {% endblock %}
