@@ -23,6 +23,8 @@ class Message(models.Model):
 
     subject = models.CharField(max_length=150, verbose_name="Почта")
     body = models.TextField(verbose_name="Тело письма")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания", null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
 
     def __str__(self):
         """Метод для строкового отображения"""
@@ -84,6 +86,13 @@ class MailAttempt(models.Model):
         default=FAIL,
         verbose_name='Статус'
     )
+    post_response = models.TextField(verbose_name='Ответ почтового сервера', null=True, blank=True)
+    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE, related_name='рассылки',null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'попытка рассылки'
+        verbose_name_plural = 'попытки рассылки'
+        ordering = ['attempt_datetime', 'post_response']
 
 
 

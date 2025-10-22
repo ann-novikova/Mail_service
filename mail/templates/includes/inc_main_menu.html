@@ -1,19 +1,34 @@
-<ul class="navbar-nav mr-auto">
+<ul class="navbar-nav">
     <li class="nav-item active">
         <a class="nav-link" href="/home/">Home <span class="sr-only">(current)</span></a>
-         </li>
+    </li>
     <li class="nav-item">
         <a class="nav-link" href="/recipients/">Список получателей</a>
-    </li>
     </li>
     <li class="nav-item">
         <a class="nav-link" href="/recipients/create/">Новый получатель</a>
     </li>
-      <li class="nav-item">
+    <li class="nav-item">
         <a class="nav-link" href="#">Новое сообщение</a>
     </li>
-  </li>
-      <li class="nav-item">
+    <li class="nav-item">
         <a class="nav-link" href="#">Начать рассылку</a>
     </li>
-</ul>
+    </ul>
+
+ <ul class="navbar-nav ms-auto"> {# <--- Вот где ms-auto делает свое дело #}
+                <li class="nav-item">
+                    <div class="d-flex align-items-center gap-2">
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'users:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="p-2 btn btn-outline-primary">Выйти</button>
+                            </form>
+                            {# <a href="{% url 'users:profile_edit' user.pk %}" class="p-2 btn btn-outline-primary">Редактировать профиль</a> #}
+                        {% else %}
+                            <a class="p-2 btn btn-outline-primary" href="{% url 'users:login' %}">Войти</a>
+                            <a class="p-2 btn btn-outline-primary" href="{% url 'users:register' %}">Регистрация</a>
+                        {% endif %}
+                    </div>
+                </li>
+            </ul>
