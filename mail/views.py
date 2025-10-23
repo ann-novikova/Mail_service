@@ -7,12 +7,19 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, T
 
 from mail.models import Recipient, Mailing, Message
 from mail.forms import RecipientForm, MessageForm, MailingForm
+from mail.services import send_mailing_emails
 
 
-class Home(ListView):
-    model = Recipient
+class Home(TemplateView):
     template_name = "home.html"
-    context_object_name = "home"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['recipient_list'] = Recipient.objects.all()
+        context['active_mailing_count'] = Mailing.objects.filter(
+            status='started').count()
+        context['total_mailing_count'] = Mailing.objects.count()
+        return context
 
 class RecipientListView(ListView):
     model = Recipient
@@ -101,6 +108,75 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
             message.owner = self.request.user
             message.save()
             return super().form_valid(form)
+        raise PermissionDenied
+
+class MailingListView(LoginRequiredMixin, ListView):
+    """Контроллер для рендеринга списка товаров"""
+
+    model = Mailing
+    template_name = "mailing.html"
+    context_object_name = "mailings"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_superuser or user.has_perm("mail.can_all_view_mailing"):
+            return Mailing.objects.all()
+        return Mailing.objects.filter(owner=user.pk)
+
+
+class MailingCreateView(LoginRequiredMixin, CreateView):
+    """Контроллер для создания товара"""
+
+    model = Mailing
+    form_class = MailingForm
+    template_name = "create_mailing.html"
+    success_url = reverse_lazy("mail:mailing")
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+
+        if not (self.request.user.is_superuser or self.request.user.has_perm(
+                "mail.can_create_mailing")):
+            raise PermissionDenied
+        response = super().form_valid(form)
+        mailing = self.object
+        send_mailing_emails(mailing.pk)
+        return response
+
+
+class MailingUpdateView(LoginRequiredMixin, UpdateView):
+    """Контроллер для редактирования товара"""
+
+    model = Mailing
+    form_class = MailingForm
+    template_name = "update_mailing.html"
+    success_url = reverse_lazy("mail:mailing")
+
+    def form_valid(self, form):
+        mailing = form.save(commit=False)
+        user = self.request.user
+
+        if (
+            user.is_superuser
+            or user.has_perm("mail.can_update_mailing")
+            or mailing.owner == self.request.user
+        ):
+            mailing.save()
+            return super().form_valid(form)
+        raise PermissionDenied
+
+
+class MailingDeleteView(LoginRequiredMixin, DeleteView):
+    """Контроллер для удаления рассылки"""
+
+    model = Mailing
+    template_name = "delete_mailing.html"
+    success_url = reverse_lazy("mail:mailing")
+
+    def delete(self, request, *args, **kwargs):
+        user = self.request.user
+        if user.is_superuser or user.has_perm("mail.can_delete_mailing"):
+            return super().delete(request, *args, **kwargs)
         raise PermissionDenied
 
 

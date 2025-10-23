@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header align-items-center">
+         {% if perms.mail.can_create_mailing %}
+        <div class="navbar-nav-right d-flex align-items-center justify-content-end">
+            <a class="btn btn-primary text-white cursor-pointer" id="btn_create_mailing" data-url="{% url 'mail:create_mailing' %}">Добавить рассылку</a> {# Добавлен id и data-url #}
+        </div>
+        {% endif %}
+        <h5 class="card-action-title mb-5">Рассылки</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Номер рассылка</th>
+                <th>Тема</th>
+                <th>Сообщение</th>
+                <th>Получатели</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+            {% for mailing in object_list %}
+            <tr>
+                <td>
+                    {{ mailing.pk }}
+                </td>
+                <td>{{ mailing.message.subject }}</td>
+                <td>
+                    {{ mailing.message.body }}
+                </td>
+                <td>
+                    {{ mailing.recipients.all|length }}
+                </td>
+                <td>
+                    {% if mailing.status == "Создана" or mailing.status == "Запущена" %} {# Используйте `mailing.status` #}
+                        <span class="badge bg-label-primary me-1">{{ mailing.get_status_display }}</span> {# get_status_display #}
+                    {% else %}
+                        <span class="badge bg-label-success me-1">{{ mailing.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if perms.mail.can_delete_mailing or perms.mail.can_update_mailing or mailing.owner.id == user.id %} {# Исправлено: perms.mail #}
+                    <div class="dropdown">
+                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"> {# Добавлен aria-expanded #}
+                            <i class="bx bx-dots-vertical-rounded"></i> {# Убран class="icon-base" - он не из Boxicons #}
+                        </button>
+                        <div class="dropdown-menu">
+                            {% if perms.mail.can_update_mailing or mailing.owner.id == user.id %} {# Исправлено: perms.mail #}
+                            <a class="dropdown-item btn_update_mailing cursor-pointer" id_mailing="{{ mailing.pk }}"><i
+                                    class="bx bx-edit-alt me-1"></i> Редактировать</a> {# Убран class="icon-base" #}
+                            {% endif %}
+                            {% if perms.mail.can_delete_mailing or mailing.owner.id == user.id %} {# Исправлено: perms.mail #}
+                            <a class="dropdown-item btn_delete_mailing cursor-pointer" id_mailing="{{ mailing.pk }}"><i
+                                    class="bx bx-trash me-1"></i> Удалить</a> {# Убран class="icon-base" #}
+                             {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+<!-- Модальное окно (поместите его в base.html или сюда) -->
+<div class="modal fade" id="modal-mail" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Операция с рассылкой</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="modal-cont">
+        <!-- Контент для загрузки через AJAX -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+        </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %} {# Ваши скрипты должны быть здесь #}
+<script>
+    // Делегирование для .btn_update_mailing (для кнопок, которые могут быть добавлены динамически)
+    $(document).on('click', ".btn_update_mailing", function(){
+        let id_mailing = $(this).attr("id_mailing")
+        $.ajax({
+            url: location.origin + "/update_mailing/" + id_mailing, // Убедитесь, что это правильный URL
+            method: 'get',
+            dataType: "html",
+            success: function(data){
+                $("#modal-cont").html(data)
+                $("#modal-mail").modal("show")
+            },
+            error: function (jqXHR, exception) {
+                console.error('Error loading update mailing form:', jqXHR.responseText); // Используйте console.error
+                alert('Ошибка загрузки формы редактирования. ' + jqXHR.responseText);
+            }
+        });
+    })
+
+    // Делегирование для .btn_delete_mailing
+    $(document).on('click', ".btn_delete_mailing", function(){
+        let id_mailing = $(this).attr("id_mailing")
+        $.ajax({
+            url: location.origin + "/delete_mailing/" + id_mailing, // Убедитесь, что это правильный URL
+            method: 'get',
+            dataType: "html",
+            success: function(data){
+                $("#modal-cont").html(data)
+                $("#modal-mail").modal("show")
+            },
+            error: function (jqXHR, exception) {
+                console.error('Error loading delete mailing form:', jqXHR.responseText);
+                alert('Ошибка загрузки формы удаления. ' + jqXHR.responseText);
+            }
+        });
+    })
+
+    // Для кнопки создания рассылки (если она также должна открываться в модальном окне)
+    // Она не генерируется динамически, но делегирование не повредит, или можно использовать прямой click
+    $('#btn_create_mailing').click(function(){
+        let url = $(this).data('url'); // Получаем URL из data-
+url атрибута
+        $.ajax({
+            url: url,
+            method: 'get',
+            dataType: "html",
+            success: function(data){
+                $("#modal-cont").html(data)
+                $("#modal-mail").modal("show")
+            },
+            error: function (jqXHR, exception) {
+                console.error('Error loading create mailing form:', jqXHR.responseText);
+                alert('Ошибка загрузки формы создания. ' + jqXHR.responseText);
+            }
+        });
+    })
+</script>
+{% endblock %}

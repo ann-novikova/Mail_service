@@ -10,11 +10,11 @@
             aria-label="Close"></button>
 </div>
 <div class="modal-body">
-    <form method="post" enctype="multipart/form-data" action="{% url 'message:update_message' object.pk %}">
+    <form method="post" enctype="multipart/form-data" action="{% url 'mail:update_message' object.pk %}">
         {% csrf_token %}
         {{ form.as_p }}
         <div class="justify-content-end d-flex">
-            <a class="btn btn-primary text-white cursor-pointer mx-2" href="{% url 'message:message' %}">Отмена</a>
+            <a class="btn btn-primary text-white cursor-pointer mx-2" href="{% url 'mail:message' %}">Отмена</a>
             <button class="btn btn-primary text-white cursor-pointer" type="submit">Обновить</button>
         </div>
     </form>

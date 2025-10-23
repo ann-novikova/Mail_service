@@ -67,7 +67,7 @@ class Mailing(models.Model):
         verbose_name='Статус'
     )
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='рассылка')
-    recipients = models.ForeignKey(Recipient, on_delete=models.CASCADE, related_name='получатели')
+    recipients =  models.ManyToManyField(Recipient, verbose_name="Получатели сообщения")
     owner = models.ForeignKey(
         User, verbose_name="Владелец рассылки", on_delete=models.CASCADE
     )
@@ -98,7 +98,7 @@ class MailAttempt(models.Model):
     ]
 
 
-    attempt_datetime = models.DateTimeField()
+    attempt_datetime = models.DateTimeField(auto_now_add=True, verbose_name="Дата и время попытки")
     attempt_status = models.CharField(
         max_length=10,
         choices=STATUS_ATTEMPT_CHOICES,
@@ -113,5 +113,8 @@ class MailAttempt(models.Model):
         verbose_name_plural = 'попытки рассылки'
         ordering = ['attempt_datetime', 'post_response']
 
+    def __str__(self):
+        """Метод для строкового отображения"""
+        return self.attempt_status
 
 

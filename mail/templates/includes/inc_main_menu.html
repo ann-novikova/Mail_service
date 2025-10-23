@@ -9,14 +9,14 @@
         <a class="nav-link" href="/recipients/create/">Новый получатель</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="#">Новое сообщение</a>
+        <a class="nav-link" href="/create_message/">Новое сообщение</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="#">Начать рассылку</a>
+        <a class="nav-link" href="/mailing/">Рассылки</a>
     </li>
     </ul>
 
- <ul class="navbar-nav ms-auto"> {# <--- Вот где ms-auto делает свое дело #}
+ <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
                     <div class="d-flex align-items-center gap-2">
                         {% if user.is_authenticated %}
