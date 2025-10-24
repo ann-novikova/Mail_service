@@ -2,16 +2,18 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_not_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_not_required, login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import PasswordContextMixin
+from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
 from django.utils.decorators import method_decorator
-from django.views.generic import CreateView, UpdateView, FormView
+from django.views.generic import CreateView, FormView, ListView
 
 from config.settings import EMAIL_HOST_USER
+from mail.models import Mailing
 
 from .forms import UserRegistrationForm
 from .models import User
@@ -53,5 +55,34 @@ class PasswordResetView(PasswordContextMixin, FormView):
     email_template_name = "password_reset_email.html"
 
 
+class UserListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
+    model = User
+    template_name = 'user_list.html' # Создадим этот шаблон
+    context_object_name = 'users'
+
+    def test_func(self):
+        return self.request.user.groups.filter(name='manager').exists() or self.request.user.is_superuser
+
+    def get_queryset(self):
+        return User.objects.all().only('pk', 'email', 'first_name', 'last_name', 'is_active', 'is_blocked')
+
+@login_required
+@permission_required('users.can_block_user', raise_exception=True)
+def user_blocked(request, pk):
+    user = get_object_or_404(User, pk=pk)
+    if user.is_superuser:
+        messages.error(request, "Невозможно изменить статус суперпользователя.")
+        return redirect(reverse_lazy('users:user_list'))
+
+    user.is_active = not user.is_active
+    user.save()
+
+    if not user.is_active:
+        Mailing.objects.filter(owner=user, status=Mailing.STARTED).update(status=Mailing.COMPLETED)
+        messages.success(request, f"Пользователь {user.email} заблокирован. Активные рассылки приостановлены.")
+    else:
+        messages.success(request, f"Пользователь {user.email} разблокирован.")
+
+    return redirect(reverse_lazy('users:user_list'))
 
 

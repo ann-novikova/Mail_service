@@ -3,9 +3,10 @@
 
 <div class="card">
     <div class="card-header align-items-center">
-         {% if perms.mail.can_create_mailing %}
+        {% if perms.mail.can_create_mailing %}
         <div class="navbar-nav-right d-flex align-items-center justify-content-end">
-            <a class="btn btn-primary text-white cursor-pointer" id="btn_create_mailing" data-url="{% url 'mail:create_mailing' %}">Добавить рассылку</a> {# Добавлен id и data-url #}
+            <a class="btn btn-primary text-white cursor-pointer" id="btn_create_mailing"
+               href="{% url 'mail:create_mailing' %}">Добавить рассылку</a>
         </div>
         {% endif %}
         <h5 class="card-action-title mb-5">Рассылки</h5>
@@ -19,11 +20,12 @@
                 <th>Сообщение</th>
                 <th>Получатели</th>
                 <th>Статус</th>
+                <th>Попытки отправки</th>
                 <th>Действие</th>
             </tr>
             </thead>
             <tbody class="table-border-bottom-0">
-            {% for mailing in object_list %}
+            {% for mailing in mailings %}
             <tr>
                 <td>
                     {{ mailing.pk }}
@@ -35,116 +37,75 @@
                 <td>
                     {{ mailing.recipients.all|length }}
                 </td>
+                <td>{{ mailing.status }}</td>
                 <td>
-                    {% if mailing.status == "Создана" or mailing.status == "Запущена" %} {# Используйте `mailing.status` #}
-                        <span class="badge bg-label-primary me-1">{{ mailing.get_status_display }}</span> {# get_status_display #}
+                    {% if mailing.mail_attempts.exists %}
+                    <button class="btn btn-sm btn-outline-secondary mb-2" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#attemptsCollapse{{ mailing.pk }}" aria-expanded="false"
+                            aria-controls="attemptsCollapse{{ mailing.pk }}">
+                        Попытки ({{ mailing.mail_attempts.count }})
+                    </button>
+                    <div class="collapse" id="attemptsCollapse{{ mailing.pk }}">
+                        <ul class="list-group list-group-flush">
+                            {% for attempt in mailing.mail_attempts.all|slice:":5" %}
+                            <li class="list-group-item d-flex justify-content-between align-items-start p-1 border-0">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">
+                                        {{ attempt.attempt_datetime|date:"d.m.Y H:i:s" }} -<span
+                                            class="{% if attempt.attempt_status == 'Успешно' %}text-success{% else %}text-danger{% endif %}">
+                                                    {{ attempt.get_attempt_status_display }}
+                                                </span>
+                                    </div>
+                                    <small class="text-muted">{{ attempt.post_response|default:"Нет ответа
+                                        сервера"|truncatechars:100 }}</small>
+                                </div>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item text-muted p-1 border-0">Попыток рассылки пока нет.</li>
+                            {% endfor %}
+                        </ul>
+                        {% if mailing.mail_attempts.count > 5 %}
+                        <small class="text-muted mt-2">... и еще {{ mailing.mail_attempts.count|add:"-5" }}</small>
+                        {% endif %}
+                    </div>
                     {% else %}
-                        <span class="badge bg-label-success me-1">{{ mailing.get_status_display }}</span>
+                    <small class="text-muted">Нет попыток</small>
                     {% endif %}
                 </td>
                 <td>
-                    {% if perms.mail.can_delete_mailing or perms.mail.can_update_mailing or mailing.owner.id == user.id %} {# Исправлено: perms.mail #}
-                    <div class="dropdown">
-                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"> {# Добавлен aria-expanded #}
-                            <i class="bx bx-dots-vertical-rounded"></i> {# Убран class="icon-base" - он не из Boxicons #}
-                        </button>
-                        <div class="dropdown-menu">
-                            {% if perms.mail.can_update_mailing or mailing.owner.id == user.id %} {# Исправлено: perms.mail #}
-                            <a class="dropdown-item btn_update_mailing cursor-pointer" id_mailing="{{ mailing.pk }}"><i
-                                    class="bx bx-edit-alt me-1"></i> Редактировать</a> {# Убран class="icon-base" #}
-                            {% endif %}
-                            {% if perms.mail.can_delete_mailing or mailing.owner.id == user.id %} {# Исправлено: perms.mail #}
-                            <a class="dropdown-item btn_delete_mailing cursor-pointer" id_mailing="{{ mailing.pk }}"><i
-                                    class="bx bx-trash me-1"></i> Удалить</a> {# Убран class="icon-base" #}
-                             {% endif %}
-                        </div>
+                    <div class="d-flex gap-2">
+                        {% if perms.mail.can_update_mailing or mailing.owner.id == user.id %}
+                        <a class="btn btn-sm btn-info btn_update_mailing"
+                           href="{% url 'mail:update_mailing' mailing.pk %}">Редактировать<i class="bx bx-edit-alt"></i></a>
+                        {% endif %}
+                        {% if perms.mail.can_delete_mailing or mailing.owner.id == user.id %}
+                        <a class="btn btn-sm btn-danger btn_delete_mailing"
+                           href="{% url 'mail:delete_mailing' mailing.pk %}">Удалить<i class="bx bx-trash"></i></a>
+                        {% endif %}
                     </div>
-                    {% endif %}
                 </td>
             </tr>
             {% endfor %}
             </tbody>
         </table>
-
     </div>
 </div>
 
-<!-- Модальное окно (поместите его в base.html или сюда) -->
+<!-- Модальное окно (остается без изменений) -->
 <div class="modal fade" id="modal-mail" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Операция с рассылкой</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body" id="modal-cont">
-        <!-- Контент для загрузки через AJAX -->
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Операция с рассылкой</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-cont">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
         </div>
     </div>
-  </div>
 </div>
 
-{% endblock %}
-
-{% block scripts %} {# Ваши скрипты должны быть здесь #}
-<script>
-    // Делегирование для .btn_update_mailing (для кнопок, которые могут быть добавлены динамически)
-    $(document).on('click', ".btn_update_mailing", function(){
-        let id_mailing = $(this).attr("id_mailing")
-        $.ajax({
-            url: location.origin + "/update_mailing/" + id_mailing, // Убедитесь, что это правильный URL
-            method: 'get',
-            dataType: "html",
-            success: function(data){
-                $("#modal-cont").html(data)
-                $("#modal-mail").modal("show")
-            },
-            error: function (jqXHR, exception) {
-                console.error('Error loading update mailing form:', jqXHR.responseText); // Используйте console.error
-                alert('Ошибка загрузки формы редактирования. ' + jqXHR.responseText);
-            }
-        });
-    })
-
-    // Делегирование для .btn_delete_mailing
-    $(document).on('click', ".btn_delete_mailing", function(){
-        let id_mailing = $(this).attr("id_mailing")
-        $.ajax({
-            url: location.origin + "/delete_mailing/" + id_mailing, // Убедитесь, что это правильный URL
-            method: 'get',
-            dataType: "html",
-            success: function(data){
-                $("#modal-cont").html(data)
-                $("#modal-mail").modal("show")
-            },
-            error: function (jqXHR, exception) {
-                console.error('Error loading delete mailing form:', jqXHR.responseText);
-                alert('Ошибка загрузки формы удаления. ' + jqXHR.responseText);
-            }
-        });
-    })
-
-    // Для кнопки создания рассылки (если она также должна открываться в модальном окне)
-    // Она не генерируется динамически, но делегирование не повредит, или можно использовать прямой click
-    $('#btn_create_mailing').click(function(){
-        let url = $(this).data('url'); // Получаем URL из data-
-url атрибута
-        $.ajax({
-            url: url,
-            method: 'get',
-            dataType: "html",
-            success: function(data){
-                $("#modal-cont").html(data)
-                $("#modal-mail").modal("show")
-            },
-            error: function (jqXHR, exception) {
-                console.error('Error loading create mailing form:', jqXHR.responseText);
-                alert('Ошибка загрузки формы создания. ' + jqXHR.responseText);
-            }
-        });
-    })
-</script>
 {% endblock %}

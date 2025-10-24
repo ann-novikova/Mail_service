@@ -24,3 +24,4 @@ class UserRegistrationForm(StyleFormMixin, UserCreationForm):
         fields = ("email", "password1", "password2")
 
 
+

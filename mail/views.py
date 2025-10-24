@@ -123,6 +123,13 @@ class MailingListView(LoginRequiredMixin, ListView):
             return Mailing.objects.all()
         return Mailing.objects.filter(owner=user.pk)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        mailings = context['mailings']
+        for mailing in mailings:
+            mailing.last_attempt = mailing.mail_attempts.order_by('-attempt_datetime').first()
+        return context
+
 
 class MailingCreateView(LoginRequiredMixin, CreateView):
     """Контроллер для создания товара"""
@@ -178,5 +185,13 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
         if user.is_superuser or user.has_perm("mail.can_delete_mailing"):
             return super().delete(request, *args, **kwargs)
         raise PermissionDenied
+
+    class MailingListView(ListView):
+        model = Mailing
+        template_name = 'mailing.html'
+        context_object_name = 'mailings'
+
+        def get_queryset(self):
+            return Mailing.objects.all().prefetch_related('mail_attempts')
 
 

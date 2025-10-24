@@ -5,7 +5,7 @@ from django.contrib.auth import views as auth_views
 
 from users.apps import UsersConfig
 
-from .views import RegisterView, email_verification
+from .views import RegisterView, email_verification, user_blocked, UserListView
 
 app_name = UsersConfig.name
 
@@ -39,4 +39,6 @@ urlpatterns = [
              template_name='password_reset_complete.html'
          ),
          name='password_reset_complete'),
+    path('status_blocked/<int:pk>/', user_blocked, name='user_blocked'),
+    path('user_list/', UserListView.as_view(), name='user_list'),
 ]

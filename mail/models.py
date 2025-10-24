@@ -106,7 +106,7 @@ class MailAttempt(models.Model):
         verbose_name='Статус'
     )
     post_response = models.TextField(verbose_name='Ответ почтового сервера', null=True, blank=True)
-    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE, related_name='рассылки',null=True, blank=True)
+    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE, related_name='mail_attempts',null=True, blank=True)
 
     class Meta:
         verbose_name = 'попытка рассылки'
