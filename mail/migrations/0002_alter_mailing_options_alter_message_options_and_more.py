@@ -8,34 +8,64 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mail', '0001_initial'),
+        ("mail", "0001_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='mailing',
-            options={'ordering': ['status'], 'permissions': [('can_all_view_mailing', 'Просмотр всех рассылок'), ('can_delete_mailing', 'Удаление рассылки'), ('can_update_mailing', 'Обновление рассылки'), ('can_create_mailing', 'Добавление рассылки')], 'verbose_name': 'рассылка', 'verbose_name_plural': 'рассылки'},
+            name="mailing",
+            options={
+                "ordering": ["status"],
+                "permissions": [
+                    ("can_all_view_mailing", "Просмотр всех рассылок"),
+                    ("can_delete_mailing", "Удаление рассылки"),
+                    ("can_update_mailing", "Обновление рассылки"),
+                    ("can_create_mailing", "Добавление рассылки"),
+                ],
+                "verbose_name": "рассылка",
+                "verbose_name_plural": "рассылки",
+            },
         ),
         migrations.AlterModelOptions(
-            name='message',
-            options={'ordering': ['subject'], 'permissions': [('can_all_view_message', 'Просмотр всех сообщений'), ('can_delete_message', 'Удаление сообщения'), ('can_update_message', 'Обновление сообщения'), ('can_create_message', 'Добавление сообщения')], 'verbose_name': 'cообщение', 'verbose_name_plural': 'cообщения'},
+            name="message",
+            options={
+                "ordering": ["subject"],
+                "permissions": [
+                    ("can_all_view_message", "Просмотр всех сообщений"),
+                    ("can_delete_message", "Удаление сообщения"),
+                    ("can_update_message", "Обновление сообщения"),
+                    ("can_create_message", "Добавление сообщения"),
+                ],
+                "verbose_name": "cообщение",
+                "verbose_name_plural": "cообщения",
+            },
         ),
         migrations.AddField(
-            model_name='mailing',
-            name='owner',
-            field=models.ForeignKey(default=0, on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Владелец рассылки'),
+            model_name="mailing",
+            name="owner",
+            field=models.ForeignKey(
+                default=0,
+                on_delete=django.db.models.deletion.CASCADE,
+                to=settings.AUTH_USER_MODEL,
+                verbose_name="Владелец рассылки",
+            ),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='message',
-            name='owner',
-            field=models.ForeignKey(default=1, on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Владелец письма'),
+            model_name="message",
+            name="owner",
+            field=models.ForeignKey(
+                default=1,
+                on_delete=django.db.models.deletion.CASCADE,
+                to=settings.AUTH_USER_MODEL,
+                verbose_name="Владелец письма",
+            ),
             preserve_default=False,
         ),
         migrations.AlterField(
-            model_name='mailattempt',
-            name='attempt_datetime',
-            field=models.DateTimeField(auto_now_add=True, verbose_name='Дата и время попытки'),
+            model_name="mailattempt",
+            name="attempt_datetime",
+            field=models.DateTimeField(auto_now_add=True, verbose_name="Дата и время попытки"),
         ),
     ]

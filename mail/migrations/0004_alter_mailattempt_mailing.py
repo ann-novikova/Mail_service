@@ -7,13 +7,19 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mail', '0003_remove_mailing_recipients_mailing_recipients'),
+        ("mail", "0003_remove_mailing_recipients_mailing_recipients"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='mailattempt',
-            name='mailing',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='mail_attempts', to='mail.mailing'),
+            model_name="mailattempt",
+            name="mailing",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="mail_attempts",
+                to="mail.mailing",
+            ),
         ),
     ]

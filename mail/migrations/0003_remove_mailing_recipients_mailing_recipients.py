@@ -6,17 +6,17 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mail', '0002_alter_mailing_options_alter_message_options_and_more'),
+        ("mail", "0002_alter_mailing_options_alter_message_options_and_more"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='mailing',
-            name='recipients',
+            model_name="mailing",
+            name="recipients",
         ),
         migrations.AddField(
-            model_name='mailing',
-            name='recipients',
-            field=models.ManyToManyField(to='mail.recipient', verbose_name='Получатели сообщения'),
+            model_name="mailing",
+            name="recipients",
+            field=models.ManyToManyField(to="mail.recipient", verbose_name="Получатели сообщения"),
         ),
     ]

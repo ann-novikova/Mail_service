@@ -1,19 +1,19 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="container mt-4"> {# Используем контейнер Bootstrap для отступов #}
+<div class="container mt-4">
 
     <h2 class="mb-4">Получатели рассылки</h2>
-    <div class="row"> {# Начало ряда для карточек #}
-        {% if recipient_list %} {# Проверяем, есть ли получатели #}
+    <div class="row">
+        {% if recipient_list %}
             {% for recipient in recipient_list %}
-            <div class="col-md-4 mb-4"> {# Каждая карточка занимает 4 колонки из 12 на средних экранах и имеет нижний отступ #}
-                <div class="card h-100 shadow-sm"> {# Класс card для Bootstrap карточки, h-100 для одинаковой высоты, shadow-sm для небольшой тени #}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h5 class="card-title">{{ recipient.full_name }}</h5> {# Заголовок карточки #}
-                        <h6 class="card-subtitle mb-2 text-muted">{{ recipient.email }}</h6> {# Подзаголовок #}
-                        <p class="card-text">{{ recipient.comment|slice:":100" }}</p> {# Текст карточки, обрезаем комментарий #}
-                        <a href="{% url 'mail:recipient_details' recipient.pk %}" class="btn btn-primary mt-3">Подробнее &raquo;</a> {# Кнопка #}
+                        <h5 class="card-title">{{ recipient.full_name }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ recipient.email }}</h6>
+                        <p class="card-text">{{ recipient.comment|slice:":100" }}</p>
+                        <a href="{% url 'mail:recipient_details' recipient.pk %}" class="btn btn-primary mt-3">Подробнее &raquo;</a>
                     </div>
                 </div>
             </div>

@@ -4,6 +4,7 @@ from django.forms import CheckboxInput
 
 from users.models import User
 
+
 class StyleFormMixin:
     """Класс для стилизации форм"""
 
@@ -16,12 +17,10 @@ class StyleFormMixin:
             else:
                 field.widget.attrs["class"] = (existing + " form-control").strip()
 
+
 class UserRegistrationForm(StyleFormMixin, UserCreationForm):
     """Класс для регистрации и авторизации пользователей"""
 
     class Meta:
         model = User
         fields = ("email", "password1", "password2")
-
-
-

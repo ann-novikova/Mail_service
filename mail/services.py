@@ -1,9 +1,10 @@
-from django.core.mail import send_mail
-from datetime import datetime
 import logging
 
-from .models import Mailing, MailAttempt
+from django.core.mail import send_mail
+
 from config.settings import EMAIL_HOST_USER
+
+from .models import MailAttempt, Mailing
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +17,7 @@ def send_mailing_emails(mailing_pk: int):
     mailing.status = Mailing.STARTED
     mailing.save()
     for recipient in mailing.recipients.all():
-        if not mailing.status == 'COMPLETED':
+        if not mailing.status == "COMPLETED":
             try:
                 send_mail(
                     subject=mailing.message.subject,
@@ -25,7 +26,7 @@ def send_mailing_emails(mailing_pk: int):
                     from_email=EMAIL_HOST_USER,
                 )
                 status = MailAttempt.SUCCESS
-                post_response = 'Письмо успешно отправлено.'
+                post_response = "Письмо успешно отправлено."
                 logger.info(f"Успешно отправлено письмо {recipient.email}")
             except Exception as e:
                 status = MailAttempt.FAIL
@@ -41,4 +42,3 @@ def send_mailing_emails(mailing_pk: int):
     mailing.status = Mailing.COMPLETED
     mailing.save()
     logger.info(f"Рассылка {mailing.pk} завершена.")
-
