@@ -1,9 +1,22 @@
 from django.urls import path
 
 from mail.apps import MailConfig
-from mail.views import (Home, MailingCreateView, MailingDeleteView, MailingListView, MailingUpdateView,
-                        MessageCreateView, MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreate,
-                        RecipientDelete, RecipientDetail, RecipientListView, RecipientUpdate)
+from mail.views import (
+    Home,
+    MailingCreateView,
+    MailingDeleteView,
+    MailingListView,
+    MailingUpdateView,
+    MessageCreateView,
+    MessageDeleteView,
+    MessageListView,
+    MessageUpdateView,
+    RecipientCreate,
+    RecipientDelete,
+    RecipientDetail,
+    RecipientListView,
+    RecipientUpdate,
+)
 
 app_name = MailConfig.name
 

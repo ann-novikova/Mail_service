@@ -16,7 +16,7 @@ from mail.services import send_mailing_emails
 class Home(TemplateView):
     """Контроллер для просмотра статистики рассылок"""
 
-    template_name = "home.html"
+    template_name = "mail/home.html"
 
     def get_context_data(self, **kwargs):
         user = self.request.user
@@ -31,7 +31,7 @@ class RecipientListView(ListView):
     """Контроллер для просмотра списка получателей"""
 
     model = Recipient
-    template_name = "recipient_list.html"
+    template_name = "mail/recipient_list.html"
     context_object_name = "recipient_list"
 
     def get_queryset(self):
@@ -45,7 +45,7 @@ class RecipientDetail(DetailView):
     """Контроллер для просмотра деталей получателя"""
 
     model = Recipient
-    template_name = "recipient_details.html"
+    template_name = "mail/recipient_details.html"
     context_object_name = "recipient"
 
 
@@ -54,7 +54,7 @@ class RecipientCreate(CreateView):
 
     model = Recipient
     form_class = RecipientForm
-    template_name = "recipient_form.html"
+    template_name = "mail/recipient_form.html"
     success_url = reverse_lazy("mail:recipient_list")
 
     def form_valid(self, form):
@@ -73,7 +73,7 @@ class RecipientUpdate(UpdateView):
 
     model = Recipient
     form_class = RecipientForm
-    template_name = "recipient_form.html"
+    template_name = "mail/recipient_form.html"
     success_url = reverse_lazy("mail:recipient_list")
 
     def get_form_class(self):
@@ -88,7 +88,7 @@ class RecipientDelete(DeleteView):
     """Контроллер для удаления получателя"""
 
     model = Recipient
-    template_name = "recipient_confirm_delete.html"
+    template_name = "mail/recipient_confirm_delete.html"
     success_url = reverse_lazy("mail:recipient_list")
 
     def delete(self, request, *args, **kwargs):
@@ -104,7 +104,7 @@ class MessageListView(LoginRequiredMixin, ListView):
     """Контроллер для просмотра списка сообщений"""
 
     model = Message
-    template_name = "message.html"
+    template_name = "mail/message.html"
 
     def get_queryset(self):
         """Метод для контроля прав просмотра"""
@@ -118,7 +118,7 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
     """Контроллер для удаления сообщений"""
 
     model = Message
-    template_name = "delete_message.html"
+    template_name = "mail/delete_message.html"
     success_url = reverse_lazy("mail:message")
 
     def delete(self, request, *args, **kwargs):
@@ -134,7 +134,7 @@ class MessageUpdateView(LoginRequiredMixin, UpdateView):
 
     model = Message
     form_class = MessageForm
-    template_name = "update_message.html"
+    template_name = "mail/update_message.html"
     success_url = reverse_lazy("mail:message")
 
     def form_valid(self, form):
@@ -152,7 +152,7 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
 
     model = Message
     form_class = MessageForm
-    template_name = "create_message.html"
+    template_name = "mail/create_message.html"
     success_url = reverse_lazy("mail:message")
 
     def form_valid(self, form):
@@ -170,7 +170,7 @@ class MailingListView(LoginRequiredMixin, ListView):
     """Контроллер для рендеринга списка рассылок"""
 
     model = Mailing
-    template_name = "mailing.html"
+    template_name = "mail/mailing.html"
     context_object_name = "mailings"
 
     def get_queryset(self):
@@ -194,7 +194,7 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
 
     model = Mailing
     form_class = MailingForm
-    template_name = "create_mailing.html"
+    template_name = "mail/create_mailing.html"
     success_url = reverse_lazy("mail:mailing")
 
     def form_valid(self, form):
@@ -214,7 +214,7 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
 
     model = Mailing
     form_class = MailingForm
-    template_name = "update_mailing.html"
+    template_name = "mail/update_mailing.html"
     success_url = reverse_lazy("mail:mailing")
 
     def form_valid(self, form):
@@ -232,7 +232,7 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
     """Контроллер для удаления рассылки"""
 
     model = Mailing
-    template_name = "delete_mailing.html"
+    template_name = "mail/delete_mailing.html"
     success_url = reverse_lazy("mail:mailing")
 
     def delete(self, request, *args, **kwargs):

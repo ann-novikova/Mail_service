@@ -1,8 +1,8 @@
-{% extends 'base.html' %}
+{% extends 'mail/base.html' %}
 {% block content %}
 
 <div class="modal-header">
-    <h5 class="modal-title">Создание сообщения</h5>
+    <h5 class="modal-title">Обновление сообщения</h5>
     <button
             type="button"
             class="btn-close"
@@ -10,12 +10,12 @@
             aria-label="Close"></button>
 </div>
 <div class="modal-body">
-    <form method="post" enctype="multipart/form-data" action="{% url 'mail:create_message' %}">
+    <form method="post" enctype="multipart/form-data" action="{% url 'mail:update_message' object.pk %}">
         {% csrf_token %}
         {{ form.as_p }}
         <div class="justify-content-end d-flex">
             <a class="btn btn-primary text-white cursor-pointer mx-2" href="{% url 'mail:message' %}">Отмена</a>
-            <button class="btn btn-primary text-white cursor-pointer" type="submit">Добавить</button>
+            <button class="btn btn-primary text-white cursor-pointer" type="submit">Обновить</button>
         </div>
     </form>
 </div>

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    'django_apscheduler',
     "mail",
     "users",
 ]
@@ -158,5 +159,44 @@ if CACHE_ENABLED:
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
             "LOCATION": os.getenv("LOCATION"),
+        }
+    }
+
+LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'formatters': {
+            'verbose': {
+                'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+                'style': '{',
+            },
+            'simple': {
+                'format': '{levelname} {message}',
+                'style': '{',
+            },
+        },
+        'handlers': {
+            'console': {
+                'level': 'DEBUG',
+                'class': 'logging.StreamHandler',
+                'formatter': 'simple'
+            },
+        },
+        'loggers': {
+            '': {  # Root logger
+                'handlers': ['console'],
+                'level': 'INFO', # Чтобы видеть INFO сообщения
+                'propagate': False,
+            },
+            'django': {
+                'handlers': ['console'],
+                'level': 'INFO', # Или 'DEBUG' для более подробных логов Django
+                'propagate': False,
+            },
+            'mail': { # Логгер для вашего приложения mail
+                'handlers': ['console'],
+                'level': 'DEBUG', # Выводим все сообщения для отладки
+                'propagate': False,
+            }
         }
     }
