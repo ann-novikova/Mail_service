@@ -1,0 +1,48 @@
+{% extends 'mail/base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-header align-items-center">
+        <div class="navbar-nav-right d-flex align-items-center justify-content-end">
+            <a class="btn btn-primary text-white cursor-pointer" id="btn_create_message">Добавить сообщение</a>
+        </div>
+        <h5 class="card-action-title mb-5">Сообщения({{ object_list|length }})</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Тема</th>
+                <th>Сообщение</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+            {% for message in object_list %}
+            <tr>
+                <td>{{ message.subject }}</td>
+                <td>
+                    {{ message.body }}
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        {% if perms.mail.can_update_message or message.owner.id == user.id %}
+                        <a class="btn btn-sm btn-info btn_update_mailing"
+                           href="{% url 'mail:update_message' message.pk %}">Редактировать<i class="bx bx-edit-alt"></i></a>
+                        {% endif %}
+                        {% if perms.mail.can_delete_message or message.owner.id == user.id %}
+                        <a class="btn btn-sm btn-danger btn_delete_mailing"
+                           href="{% url 'mail:delete_message' message.pk %}">Удалить<i class="bx bx-trash"></i></a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

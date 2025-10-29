@@ -1,0 +1,23 @@
+{% extends 'mail/base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Список получателей</h2>
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for recipient in recipient_list %}
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ recipient.full_name }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ recipient.email }}</h6>
+                    <p class="card-text flex-grow-1">{{ recipient.comment|slice:100 }}{% if recipient.comment|length > 100 %}...{% endif %}</p>
+                    <div class="mt-auto">
+                        <a class="btn btn-primary" href="{% url 'mail:recipient_details' recipient.pk %}" role="button">Просмотреть детали &raquo;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
